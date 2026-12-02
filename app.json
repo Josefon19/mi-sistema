@@ -4,7 +4,7 @@
     "slug": "mi-sistema",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon-512.png",
+    "icon": "./public/images/icon-512.png",
     "scheme": "misistema",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -20,13 +20,14 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "static",
-      "favicon": "./assets/images/icon-192.png",
+      "output": "single",
+      "favicon": "./public/images/icon-192.png",
       "name": "Rastreador de Gastos Básicos",
       "shortName": "Mis Gastos",
       "themeColor": "#2ecc71",
       "backgroundColor": "#ffffff",
-      "display": "standalone"
+      "display": "standalone",
+      "bundler": "metro"
     },
     "plugins": [
       "expo-router",
@@ -34,14 +35,21 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFA600",
-            "image": "./public/images/logo.png",
-            "imageWidth": 200
+          "image": "./public/images/logo.png",
+          "imageWidth": 200
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5b42b3e8-3ff1-4fda-aa0e-fa6e3e961cf5"
+      }
+    },
+    "owner": "josefon19"
   }
 }

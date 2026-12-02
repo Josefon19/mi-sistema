@@ -1,8 +1,8 @@
+import { Session } from '@supabase/supabase-js';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { supabase } from '../lib/supabase';
-import { Session } from '@supabase/supabase-js';
-import { View, ActivityIndicator, Text } from 'react-native';
 
 export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
@@ -11,14 +11,32 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
 
+  // INYECCIÓN DE PWA (MANIFEST Y SERVICE WORKER) EN WEB
   useEffect(() => {
-    // Revisar si hay una sesión guardada al abrir la app
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      // 1. Inyectar <link rel="manifest" href="/manifest.json"> si no existe
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = '/manifest.json';
+        document.head.appendChild(link);
+      }
+
+      // 2. Registrar Service Worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.error('Error registrando SW:', err);
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      setInicializado(true); // Ya terminó de verificar
+      setInicializado(true);
     });
 
-    // Escuchar cambios (login o logout)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
     });
@@ -38,7 +56,6 @@ export default function RootLayout() {
     }
   }, [session, inicializado, segments]);
 
-  // BLOQUEO VISUAL: Si no ha terminado de verificar, mostramos la carga y bloqueamos las páginas
   if (!inicializado) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f4f6f8' }}>
